@@ -1926,11 +1926,12 @@
             if (!e.repeat) queueDirection(DIRS[KEY_DIRS[key]]);
             return;
           }
-          if (e.repeat) return;
           if (key === ' ' || key === 'spacebar') {
             if (e.target.closest?.('button')) return; // 焦点在按钮上时，空格交给按钮自己处理
-            e.preventDefault(); togglePause();
-          } else if (key === 'p') { e.preventDefault(); togglePause(); }
+            e.preventDefault();
+            if (!e.repeat) togglePause();
+          } else if (e.repeat) return;
+          else if (key === 'p') { e.preventDefault(); togglePause(); }
           else if (key === 'r') { e.preventDefault(); requestRestart(); }
         });
 
