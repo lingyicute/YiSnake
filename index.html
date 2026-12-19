@@ -1017,7 +1017,7 @@
       let difficulty = Object.keys(CONFIGS).includes(prefs.difficulty) ? prefs.difficulty : 'easy';
       let sound = prefs.sound !== false;
       let game = null;
-      let prevSnake = [];
+      let prevTail = null;
       let queue = [];
       let acc = 0;
       let elapsed = 0;
@@ -1273,7 +1273,7 @@
         clearEffects();
         difficulty = key;
         game = createGame(CONFIGS[key]);
-        prevSnake = game.snake.slice();
+        prevTail = null;
         queue = []; acc = 0; elapsed = 0; paused = false;
         startBest = bestScores[key]; recordNotified = false;
         lastTimeSecond = -1; updateTime(); dirty = true; // 重开后“用时”要立刻归零，而不是停留在上一局的数值
@@ -1343,9 +1343,10 @@
       function tick() {
         let dir = null;
         while (queue.length) { const next = queue.shift(); if (canTurn(game.dir, next)) { dir = next; break; } }
-        prevSnake = game.snake.slice();
+        const tail = game.snake[game.snake.length - 1];
         const event = stepGame(game, dir);
-        if (event.type === 'die') { prevSnake = game.snake.slice(); acc = 0; finishGame(); return; }
+        prevTail = event.type === 'move' ? tail : null;
+        if (event.type === 'die') { acc = 0; finishGame(); return; }
         if (event.type === 'eat' || event.type === 'bonus' || event.type === 'win') {
           const bonus = event.type === 'bonus' || event.ateBonus === true;
           playEat(game.eaten, bonus);
@@ -1356,7 +1357,7 @@
             showToast(`🏆 打破最佳纪录！已超过 ${format(startBest)} 分`);
           }
         }
-        if (event.type === 'win') { prevSnake = game.snake.slice(); finishGame(); }
+        if (event.type === 'win') finishGame();
       }
 
       function finishGame() {
@@ -1583,14 +1584,14 @@
         // 蛇头从上一步的位置滑向新格子，蛇尾从旧尾巴缩回到新尾巴。
         // （旧做法是让每一节都在上一步与当前位置之间插值，转弯处的相邻两点分别沿入弯/出弯两条直线移动，
         // 连线会在转角处被斜着“削掉”一块，蛇一转弯身体就出现一截斜线并抖动。）
-        const prev = prevSnake, prevN = prev.length;
-        const h0 = prevN ? prev[0] : snake[0];
+        // 移动后第二节就是旧蛇头；第一步之前和结算后直接画当前蛇头。
+        const h0 = game.steps && t < 1 ? snake[1] : snake[0];
         let m = 0;
         rawX[m] = (h0.x + (snake[0].x - h0.x) * t + .5) * cell;
         rawY[m] = (h0.y + (snake[0].y - h0.y) * t + .5) * cell; m++;
         for (let i = 1; i < n; i++) { rawX[m] = (snake[i].x + .5) * cell; rawY[m] = (snake[i].y + .5) * cell; m++; }
-        if (prevN >= n && n > 1) { // 这一步没有长长：尾巴在缩回
-          const o = prev[n - 1], q = snake[n - 1];
+        if (prevTail) { // 这一步没有长长：尾巴在缩回
+          const o = prevTail, q = snake[n - 1];
           rawX[m] = (o.x + (q.x - o.x) * t + .5) * cell;
           rawY[m] = (o.y + (q.y - o.y) * t + .5) * cell; m++;
         }
