@@ -896,15 +896,23 @@
 
       function pickFreeCell(game, rng = Math.random) {
         const size = game.size;
-        const taken = new Set();
-        for (const p of game.snake) taken.add(p.y * size + p.x);
-        if (game.food) taken.add(game.food.y * size + game.food.x);
-        if (game.bonus) taken.add(game.bonus.y * size + game.bonus.x);
-        const free = [];
-        for (let i = 0; i < size * size; i++) if (!taken.has(i)) free.push(i);
-        if (!free.length) return null;
-        const index = free[Math.min(free.length - 1, Math.floor(rng() * free.length))];
-        return { x: index % size, y: Math.floor(index / size) };
+        const taken = new Uint8Array(size * size);
+        let free = taken.length;
+        function occupy(p) {
+          const i = p.y * size + p.x;
+          // 刷新苹果时，旧苹果和新蛇头在同一格。
+          if (taken[i] === 0) { taken[i] = 1; free--; }
+        }
+        for (const p of game.snake) occupy(p);
+        if (game.food) occupy(game.food);
+        if (game.bonus) occupy(game.bonus);
+        if (!free) return null;
+        // 只查找到抽中的空格，不再构造完整的空格列表。
+        let skip = Math.min(free - 1, Math.floor(rng() * free));
+        for (let i = 0; i < taken.length; i++) {
+          if (!taken[i] && skip-- === 0) return { x: i % size, y: Math.floor(i / size) };
+        }
+        return null;
       }
 
       function createGame(config, rng = Math.random) {

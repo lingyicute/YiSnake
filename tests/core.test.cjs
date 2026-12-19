@@ -311,3 +311,17 @@ test('简单难度直行五步撞墙，帧时间带小数时结算仍为整一�
   assert.equal(game.cause, 'wall');
   assert.equal(clock, 1000);
 });
+
+test('空格按行均匀抽取，刚吃掉的苹果与蛇头只占一格', () => {
+  const game = { size: 3, snake: [{ x: 1, y: 1 }, { x: 1, y: 0 }], bonus: { x: 2, y: 2 } };
+  game.food = { ...game.snake[0] };
+  const free = [0, 2, 3, 5, 6, 7];
+  free.forEach((index, i) => {
+    const cell = pickFreeCell(game, () => (i + .5) / free.length);
+    assert.equal(cell.y * game.size + cell.x, index);
+  });
+  game.food = { x: 1, y: 2 };
+  assert.deepEqual(plain(pickFreeCell(game, () => 1)), { x: 0, y: 2 });
+  game.snake.push(...free.slice(0, -1).map(i => ({ x: i % 3, y: Math.floor(i / 3) })));
+  assert.equal(pickFreeCell(game, () => assert.fail('满盘无需取随机数')), null);
+});
