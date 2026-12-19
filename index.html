@@ -1085,6 +1085,7 @@
         });
         els.soundSwitch.classList.toggle('on', sound);
         els.soundMenu.setAttribute('aria-pressed', String(sound));
+        clearTimeout(gridTimer); gridWanted = ''; // 取消仍在等候旧配色的底纹重绘
         palette = null; dirty = true; // 颜色变了，下一帧重新取色；底纹按“格色”变化自动重建
       }
 
@@ -1508,7 +1509,7 @@
         gridWanted = key;
         clearTimeout(gridTimer);
         if (look !== gridLook) buildGrid(look);
-        else gridTimer = setTimeout(() => buildGrid(look), 120);
+        else if (els.grid.width !== els.canvas.width) gridTimer = setTimeout(() => buildGrid(look), 120);
       }
 
       let lastFood = null;
