@@ -980,15 +980,13 @@
           game.bonus = null;
         }
 
-        // 食物刷新时若唯一的空格被奖励星占着，food 会是 null；奖励星被吃掉或超时消失后要补一个，
-        // 否则场上没有任何可吃的东西，对局会永远卡在“只能绕圈”的状态。
-        if (!game.food) game.food = pickFreeCell(game, rng);
-
         // 蛇占满整张棋盘就是通关。
         if (game.snake.length >= game.size * game.size) {
           game.status = 'won'; game.cause = 'won';
           return { ...event, type: 'win', ateBonus: eatsBonus };
         }
+        // 唯一空格被奖励星占用时，等它消失后再补苹果，避免每步扫描满盘。
+        if (!game.food && !game.bonus) game.food = pickFreeCell(game, rng);
         return event;
       }
       /* ===== CORE-END ===== */
