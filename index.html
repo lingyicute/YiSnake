@@ -943,8 +943,9 @@
         const eatsBonus = sameCell(game.bonus, next);
         const grow = eatsFood || eatsBonus;
         // 没吃东西时尾巴会同步让开，所以允许“追着自己的尾巴”走。
-        const body = grow ? game.snake : game.snake.slice(0, -1);
-        if (body.some(p => sameCell(p, next))) {
+        const bodyLength = game.snake.length - (grow ? 0 : 1);
+        for (let i = 0; i < bodyLength; i++) {
+          if (!sameCell(game.snake[i], next)) continue;
           game.status = 'dead'; game.cause = 'self';
           return { type: 'die', cause: 'self' };
         }
