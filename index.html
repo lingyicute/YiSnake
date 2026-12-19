@@ -1862,6 +1862,12 @@
           e.preventDefault();
           queueDirection(DIRS[button.dataset.dir]);
         });
+        // 键盘和辅助技术可直接触发 click；指针点击已在按下时处理。
+        els.dpad.addEventListener('click', e => {
+          if (e.detail !== 0) return;
+          const button = e.target.closest('[data-dir]');
+          if (button) queueDirection(DIRS[button.dataset.dir]);
+        });
 
         // 在棋盘上滑动转向（触屏、触控笔与鼠标拖动都可以）。
         let swipe = null;
