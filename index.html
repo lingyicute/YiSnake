@@ -978,7 +978,7 @@
         // 蛇占满整张棋盘就是通关。
         if (game.snake.length >= game.size * game.size) {
           game.status = 'won'; game.cause = 'won';
-          return { ...event, type: 'win' };
+          return { ...event, type: 'win', ateBonus: eatsBonus };
         }
         return event;
       }
@@ -1346,7 +1346,7 @@
         const event = stepGame(game, dir);
         if (event.type === 'die') { prevSnake = game.snake.slice(); acc = 0; finishGame(); return; }
         if (event.type === 'eat' || event.type === 'bonus' || event.type === 'win') {
-          const bonus = event.type === 'bonus';
+          const bonus = event.type === 'bonus' || event.ateBonus === true;
           playEat(game.eaten, bonus);
           celebrateAt(event.x, event.y, bonus ? BONUS_COLOR : FOOD_COLOR, `+${event.points}`, bonus);
           updateStats(true);

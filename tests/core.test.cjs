@@ -187,8 +187,22 @@ test('蛇占满棋盘即通关', () => {
   // 向右吃到 (1,1)，蛇长变为 4 = 2×2
   const event = stepGame(game, DIRS.right, seeded());
   assert.equal(event.type, 'win');
+  assert.equal(event.ateBonus, false);
   assert.equal(game.status, 'won');
   assert.equal(game.food, null);
+});
+
+test('吃奖励星通关时保留奖励标记和得分', () => {
+  const game = running(createGame(mini({ size: 3, mult: 2 }), seeded()));
+  game.snake = [{ x: 1, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 },
+    { x: 2, y: 1 }, { x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
+  game.food = null;
+  game.bonus = { x: 2, y: 0, remainingMs: 200 };
+  const event = stepGame(game);
+  assert.equal(event.type, 'win');
+  assert.equal(event.ateBonus, true);
+  assert.equal(event.points, 100);
+  assert.equal(game.bonusEaten, 1);
 });
 
 test('随机对局：蛇永远不越界、不自重叠、长度与得分一致', () => {
