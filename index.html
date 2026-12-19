@@ -1457,7 +1457,7 @@
         // 3x 屏上 700px 的棋盘要 4.4M 像素，每帧清空/重画很吃力；2x 已足够锐利。
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const px = Math.max(120, Math.round(rect.width * dpr));
-        if (els.canvas.width !== px) {
+        if (els.canvas.width !== px || els.canvas.height !== px) {
           els.canvas.width = px; els.canvas.height = px; dirty = true;
           // 改尺寸会清空画布，而 ResizeObserver 在 rAF 之后才触发：不立刻补画的话，缩放窗口时棋盘会闪一帧空白。
           if (game && palette) { draw(performance.now()); dirty = false; }
