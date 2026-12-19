@@ -1509,9 +1509,10 @@
         const food = game.food;
         if (!food) return;
         if (food !== lastFood) { lastFood = food; foodBornAt = now; }
-        const age = Math.min(1, (now - foodBornAt) / 260);
+        const reduced = prefersReducedMotion();
+        const age = reduced ? 1 : Math.min(1, Math.max(0, now - foodBornAt) / 260);
         const pop = age < 1 ? 1 + 2.2 * Math.pow(age - 1, 3) + 1.2 * Math.pow(age - 1, 2) : 1; // easeOutBack
-        const pulse = prefersReducedMotion() ? 1 : 1 + .05 * Math.sin(now / 240);
+        const pulse = reduced ? 1 : 1 + .05 * Math.sin(now / 240);
         const cx = (food.x + .5) * cell, cy = (food.y + .5) * cell + cell * .03;
         const r = cell * .33 * pulse * Math.max(0, pop);
         ctx.fillStyle = FOOD_COLOR;
@@ -1920,6 +1921,7 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden) { setPaused(true); saveProgress(); } }); // 移动端切后台常常收不到 pagehide
         window.addEventListener('pagehide', saveProgress);
         if (typeof ResizeObserver === 'function') new ResizeObserver(resizeCanvas).observe(els.canvas);
+        motionQuery.addEventListener?.('change', () => { dirty = true; });
         window.addEventListener('resize', resizeCanvas);
       }
 
