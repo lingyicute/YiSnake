@@ -1308,6 +1308,7 @@
       function startRun() {
         if (game.status !== 'ready') return;
         game.status = 'running'; paused = false; acc = 0;
+        lastFrame = performance.now();
         if (sound) unlockAudio();
         playTone(523, .08, 'sine', .05);
         syncOverlay();
@@ -1316,6 +1317,7 @@
       function setPaused(value) {
         if (game.status !== 'running' || paused === value) return;
         paused = value;
+        if (!paused) lastFrame = performance.now();
         syncOverlay();
       }
       function togglePause() {
@@ -1651,7 +1653,7 @@
       function frame(now) {
         requestAnimationFrame(frame);
         const dt = Math.min(100, Math.max(0, now - lastFrame));
-        lastFrame = now;
+        lastFrame = Math.max(lastFrame, now); // 同一帧的时间戳可能早于开始或继续的时刻
         if (game.status === 'running' && !paused) {
           elapsed += dt; acc += dt;
           let guard = 0;
