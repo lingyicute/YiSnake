@@ -1346,7 +1346,7 @@
         const tail = game.snake[game.snake.length - 1];
         const event = stepGame(game, dir);
         prevTail = event.type === 'move' ? tail : null;
-        if (event.type === 'die') { acc = 0; finishGame(); return; }
+        if (event.type === 'die') { finishGame(); return; }
         if (event.type === 'eat' || event.type === 'bonus' || event.type === 'win') {
           const bonus = event.type === 'bonus' || event.ateBonus === true;
           playEat(game.eaten, bonus);
@@ -1361,6 +1361,8 @@
       }
 
       function finishGame() {
+        // 最后一步之后的帧内余量不属于本局。
+        elapsed -= acc; acc = 0;
         const won = game.status === 'won';
         const isRecord = commitBest();
         updateStats();
