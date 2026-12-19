@@ -1013,7 +1013,7 @@
 
       let prefs = loadJSON(STORAGE.prefs, {});
       let bestScores = normalizeBestScores(loadJSON(STORAGE.best, {}));
-      let difficulty = CONFIGS[prefs.difficulty] ? prefs.difficulty : 'easy';
+      let difficulty = Object.keys(CONFIGS).includes(prefs.difficulty) ? prefs.difficulty : 'easy';
       let sound = prefs.sound !== false;
       let game = null;
       let prevSnake = [];
