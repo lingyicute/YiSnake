@@ -1266,7 +1266,7 @@
       }
 
       function startNewGame(key) {
-        if (game) commitBest();
+        saveProgress();
         runToken++;
         clearEffects();
         difficulty = key;
@@ -1294,6 +1294,11 @@
         $('[data-action="confirm"]', els.modal).addEventListener('click', () => { closeModal(); startNewGame(key); });
       }
       function requestRestart() { requestStart(difficulty); }
+
+      // 结束时已结算，之后清除的纪录不能在离开页面或重开时写回来。
+      function saveProgress() {
+        if (game?.status === 'running') commitBest();
+      }
 
       function commitBest() {
         if (game.score > bestScores[difficulty]) { bestScores[difficulty] = game.score; saveBest(); }
@@ -1427,7 +1432,7 @@
 
       function updateStats(bump = false) {
         els.score.textContent = format(game.score);
-        els.best.textContent = format(Math.max(bestScores[difficulty], game.score));
+        els.best.textContent = format(game.status === 'running' ? Math.max(bestScores[difficulty], game.score) : bestScores[difficulty]);
         els.length.textContent = String(game.snake.length);
         els.eaten.textContent = String(game.eaten + game.bonusEaten);
         els.speed.textContent = (1000 / interval()).toFixed(1);
@@ -1912,8 +1917,8 @@
           else if (key === 'r') { e.preventDefault(); requestRestart(); }
         });
 
-        document.addEventListener('visibilitychange', () => { if (document.hidden) { setPaused(true); if (game) commitBest(); } }); // 移动端切后台常常收不到 pagehide
-        window.addEventListener('pagehide', () => { if (game) commitBest(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) { setPaused(true); saveProgress(); } }); // 移动端切后台常常收不到 pagehide
+        window.addEventListener('pagehide', saveProgress);
         if (typeof ResizeObserver === 'function') new ResizeObserver(resizeCanvas).observe(els.canvas);
         window.addEventListener('resize', resizeCanvas);
       }
