@@ -264,24 +264,29 @@ test('渲染：底纹是独立 canvas 层（不再 toDataURL）；蛇身折线�
   assert.ok(!/toDataURL/.test(html), '底纹不应编码成 PNG data URL');
   assert.ok(/id="gridCanvas"/.test(html));
   assert.ok(!/backdrop-filter\s*:/.test(html), '吸顶栏/弹窗不应使用实时背景模糊');
-  const draw = html.slice(html.indexOf('let rawX ='), html.indexOf('function draw(now)'));
+  const draw = html.slice(html.indexOf('// 路径顶点缓冲'), html.indexOf('function draw(now)'));
   const snake = [{ x: 2, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 1 }];
   const tail = { x: 0, y: 1 };
-  function bodyPath(steps, cells, prevTail) {
+  function bodyPath(steps, cells, prevTail, t = .5) {
     let path, body;
     const ctx = {
       beginPath() { path = []; },
       moveTo(x, y) { path.push([x, y]); }, lineTo(x, y) { path.push([x, y]); },
       stroke() { if (!body) body = path; }, arc() {}, fill() {}
     };
-    vm.runInNewContext(`${draw}\ndrawSnake(10, .5, 0);`, {
-      ctx, palette: {}, game: { steps, snake: cells, dir: DIRS.up }, prevTail
+    vm.runInNewContext(`${draw}\ndrawSnake(10, t, 0);`, {
+      ctx, t, palette: {}, game: { steps, snake: cells, dir: DIRS.up }, prevTail
     });
     return body;
   }
   assert.deepEqual(bodyPath(1, snake, tail), [[25, 10], [25, 15], [10, 15]]);
   assert.deepEqual(bodyPath(1, [...snake, tail], null), [[25, 10], [25, 15], [5, 15]]);
   assert.deepEqual(bodyPath(0, snake, null), [[25, 5], [25, 15], [15, 15]]);
+  const bend = { x: 1, y: 2 };
+  assert.deepEqual(bodyPath(1, snake, bend, 0), [[25, 15], [15, 15], [15, 25]]);
+  assert.deepEqual(bodyPath(1, snake, bend, 1), [[25, 5], [25, 15], [15, 15]]);
+  const rows = Array.from({ length: 80 }, (_, i) => ({ x: i % 40 < 20 ? i % 20 : 19 - i % 20, y: Math.floor(i / 20) }));
+  assert.deepEqual(bodyPath(1, rows, null), [[10, 5], [195, 5], [195, 15], [5, 15], [5, 25], [195, 25], [195, 35], [5, 35]]);
 });
 
 test('页面保持单文件、零网络依赖', () => {
