@@ -1024,7 +1024,7 @@
       let startBest = 0;
       let recordNotified = false;
       let showOver = false;
-      let runToken = 0;
+      let resultTimer = 0;
       let lastFrame = 0;
       let lastTimeSecond = -1;
       let toastTimer = 0;
@@ -1143,6 +1143,7 @@
       const MODAL_CLOSE_MS = 180;
       let modalCloseTimer = 0;
       function openModal(html, dismissible = true) {
+        clearTimeout(resultTimer);
         closePopovers();
         // 打开任何弹窗都先暂停正在进行的对局，关闭后由玩家自己点“继续”。
         if (game && game.status === 'running' && !paused) setPaused(true);
@@ -1267,7 +1268,7 @@
 
       function startNewGame(key) {
         saveProgress();
-        runToken++;
+        clearTimeout(resultTimer);
         clearEffects();
         difficulty = key;
         game = createGame(CONFIGS[key]);
@@ -1356,7 +1357,6 @@
       }
 
       function finishGame() {
-        const token = runToken;
         const won = game.status === 'won';
         const isRecord = commitBest();
         updateStats();
@@ -1368,7 +1368,7 @@
           els.shell.classList.remove('shake'); void els.shell.offsetWidth; els.shell.classList.add('shake');
           playDie();
         }
-        setTimeout(() => { if (token === runToken) showResult(isRecord); }, won ? 500 : 850);
+        resultTimer = setTimeout(() => showResult(isRecord), won ? 500 : 850);
       }
 
       function recordBannerHTML(isRecord) {
