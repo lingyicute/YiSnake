@@ -50,6 +50,18 @@ test('撞墙会死（四个方向）', () => {
   }
 });
 
+test('撞墙这一步也要扣除奖励星的剩余时间', () => {
+  for (const remainingMs of [100, 101]) {
+    const game = running(createGame(mini(), seeded()));
+    game.snake = [{ x: 4, y: 2 }, { x: 3, y: 2 }, { x: 2, y: 2 }];
+    game.food = { x: 0, y: 0 };
+    game.bonus = { x: 1, y: 1, remainingMs };
+    assert.equal(stepGame(game).cause, 'wall');
+    if (remainingMs === 100) assert.equal(game.bonus, null);
+    else assert.equal(game.bonus.remainingMs, 1);
+  }
+});
+
 test('不能掉头，也不能原地“转向”', () => {
   assert.equal(canTurn(DIRS.right, DIRS.left), false);
   assert.equal(canTurn(DIRS.right, DIRS.right), false);

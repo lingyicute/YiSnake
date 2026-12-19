@@ -928,17 +928,18 @@
         const head = game.snake[0];
         const next = { x: head.x + game.dir.x, y: head.y + game.dir.y };
 
+        // 用本步加速前的间隔计时；到达时已超时的星星不能再吃。
+        if (game.bonus) {
+          game.bonus.remainingMs -= tickMs(game.config, game.eaten);
+          if (game.bonus.remainingMs <= 0) game.bonus = null;
+        }
+
         // 撞墙会死。
         if (next.x < 0 || next.y < 0 || next.x >= game.size || next.y >= game.size) {
           game.status = 'dead'; game.cause = 'wall';
           return { type: 'die', cause: 'wall' };
         }
         const eatsFood = sameCell(game.food, next);
-        // 用本步加速前的间隔计时；到达时已超时的星星不能再吃。
-        if (game.bonus) {
-          game.bonus.remainingMs -= tickMs(game.config, game.eaten);
-          if (game.bonus.remainingMs <= 0) game.bonus = null;
-        }
         const eatsBonus = sameCell(game.bonus, next);
         const grow = eatsFood || eatsBonus;
         // 没吃东西时尾巴会同步让开，所以允许“追着自己的尾巴”走。
