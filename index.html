@@ -1365,7 +1365,7 @@
 
       function finishGame() {
         // 最后一步之后的帧内余量不属于本局。
-        elapsed -= acc; acc = 0;
+        acc = 0;
         const won = game.status === 'won';
         const isRecord = commitBest();
         updateStats();
@@ -1451,8 +1451,9 @@
       }
 
       function updateTime() {
-        const second = Math.floor(elapsed / 1000);
-        if (second !== lastTimeSecond) { lastTimeSecond = second; els.time.textContent = formatTime(elapsed); }
+        const ms = elapsed + acc;
+        const second = Math.floor(ms / 1000);
+        if (second !== lastTimeSecond) { lastTimeSecond = second; els.time.textContent = formatTime(ms); }
       }
 
       /* ===== 画布渲染 ===== */
@@ -1663,9 +1664,15 @@
         const dt = Math.min(100, Math.max(0, now - lastFrame));
         lastFrame = Math.max(lastFrame, now); // 同一帧的时间戳可能早于开始或继续的时刻
         if (game.status === 'running' && !paused) {
-          elapsed += dt; acc += dt;
+          acc += dt;
           let guard = 0;
-          while (game.status === 'running' && acc >= interval() && guard++ < 6) { acc -= interval(); tick(); }
+          while (game.status === 'running' && guard++ < 6) {
+            const step = interval();
+            if (acc < step) break;
+            // 只累计完整逻辑步，避免用两个浮点时间相减时把整秒截短一秒。
+            acc -= step; elapsed += step;
+            tick();
+          }
           updateTime();
         }
         // 运行中逐帧绘制；待机/暂停/结束时画面只有食物呼吸等轻微动画，降到约 15fps（减少动效时只在状态变化时重画），

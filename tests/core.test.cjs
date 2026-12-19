@@ -295,3 +295,19 @@ test('预绘制脚本与色板按钮的配色列表保持同步', () => {
   const swatches = [...html.matchAll(/class="swatch"[^>]*data-accent="(\w+)"/g)].map(m => m[1]);
   assert.deepEqual(early, swatches);
 });
+
+test('简单难度直行五步撞墙，帧时间带小数时结算仍为整一秒', () => {
+  const game = running(createGame(CONFIGS.easy, () => 0));
+  const frameCode = html.slice(html.indexOf('const IDLE_DRAW_MS'), html.indexOf('/* ===== 特效'));
+  const finish = html.slice(html.indexOf('function finishGame()'), html.indexOf('const won =', html.indexOf('function finishGame()')));
+  const clock = vm.runInNewContext(`
+    let elapsed = 0, acc = 0, lastFrame = .04, lastDraw = 0, dirty = true, paused = false;
+    ${finish} }
+    function tick() { if (stepGame(game).type === 'die') finishGame(); }
+    ${frameCode}
+    for (let i = 1; i <= 61; i++) frame(.04 + i * 16.67);
+    elapsed;
+  `, { game, stepGame, interval: () => 200, requestAnimationFrame() {}, updateTime() {}, draw() {}, prefersReducedMotion: () => true });
+  assert.equal(game.cause, 'wall');
+  assert.equal(clock, 1000);
+});
