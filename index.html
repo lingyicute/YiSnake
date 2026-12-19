@@ -1322,7 +1322,7 @@
       function queueDirection(dir) {
         if (game.status === 'dead' || game.status === 'won') return;
         const last = queue.length ? queue[queue.length - 1] : game.dir;
-        if (game.status === 'ready' && sameCell(dir, game.dir)) { startRun(); return; }
+        if (game.status === 'ready' && !canTurn(game.dir, dir)) { startRun(); return; }
         // 暂停时“任意方向键继续”：即使这个方向本身不能转（同向/反向），也先恢复对局。
         const wasPaused = game.status === 'running' && paused;
         if (wasPaused) setPaused(false);
