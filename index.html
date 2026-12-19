@@ -934,6 +934,11 @@
           return { type: 'die', cause: 'wall' };
         }
         const eatsFood = sameCell(game.food, next);
+        // 用本步加速前的间隔计时；到达时已超时的星星不能再吃。
+        if (game.bonus) {
+          game.bonus.remainingMs -= tickMs(game.config, game.eaten);
+          if (game.bonus.remainingMs <= 0) game.bonus = null;
+        }
         const eatsBonus = sameCell(game.bonus, next);
         const grow = eatsFood || eatsBonus;
         // 没吃东西时尾巴会同步让开，所以允许“追着自己的尾巴”走。
@@ -947,9 +952,6 @@
         if (!grow) game.snake.pop();
         game.steps++;
 
-        // 奖励星倒计时（本步刚刷出的不在这里扣）。
-        if (game.bonus && !eatsBonus && --game.bonus.ttl <= 0) game.bonus = null;
-
         let event = { type: 'move', x: next.x, y: next.y, points: 0 };
         const mult = game.config.mult;
         if (eatsFood) {
@@ -959,10 +961,7 @@
           game.food = pickFreeCell(game, rng);
           if (game.eaten % BONUS_EVERY === 0 && !game.bonus) {
             const cell = pickFreeCell(game, rng);
-            if (cell) {
-              const ttl = Math.max(8, Math.round(BONUS_SECONDS * 1000 / tickMs(game.config, game.eaten)));
-              game.bonus = { x: cell.x, y: cell.y, ttl, maxTtl: ttl };
-            }
+            if (cell) game.bonus = { ...cell, remainingMs: BONUS_SECONDS * 1000 };
           }
         } else if (eatsBonus) {
           game.bonusEaten++;
@@ -1532,7 +1531,8 @@
       function drawBonus(cell, now) {
         const bonus = game.bonus;
         if (!bonus) return;
-        const ratio = bonus.ttl / bonus.maxTtl;
+        const ratio = (bonus.remainingMs - acc) / (BONUS_SECONDS * 1000);
+        if (ratio <= 0) return;
         if (ratio < .3 && !prefersReducedMotion() && Math.floor(now / 170) % 2) return; // 快消失时闪烁提醒
         const cx = (bonus.x + .5) * cell, cy = (bonus.y + .5) * cell;
         const spin = prefersReducedMotion() ? 0 : now / 900;
