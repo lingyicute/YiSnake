@@ -1168,6 +1168,8 @@
       function closeModal() {
         if (els.modalLayer.hidden || els.modalLayer.classList.contains('is-closing')) return;
         els.modalLayer.classList.add('is-closing');
+        // 退出动画期间，焦点上的确认按钮不能再被回车或空格激活。
+        $$('button', els.modal).forEach(button => { button.disabled = true; });
         clearTimeout(modalCloseTimer);
         modalCloseTimer = setTimeout(finishCloseModal, MODAL_CLOSE_MS);
       }
