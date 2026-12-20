@@ -365,3 +365,35 @@ test('结算按当前难度的得分步长计算破纪录还差多少分', () =>
     }
   }
 });
+
+test('其他标签页更新或清空纪录后，本页结算不覆盖新高分、不恢复旧纪录', () => {
+  let saved = { easy: 10, hard: 90 };
+  const localStorage = {
+    getItem: () => JSON.stringify(saved),
+    setItem: (_, value) => { saved = JSON.parse(value); }
+  };
+  const handlers = {};
+  const game = { status: 'running', score: 20 };
+  const storage = html.slice(html.indexOf('function loadJSON'), html.indexOf('function prefersReducedMotion'));
+  const commit = html.slice(html.indexOf('function commitBest'), html.indexOf('function startRun'));
+  const events = html.slice(html.indexOf("document.addEventListener('visibilitychange'"), html.indexOf("if (typeof ResizeObserver"));
+  const finish = vm.runInNewContext(`
+    ${storage}
+    let bestScores = normalizeBestScores(saved), difficulty = 'easy', startBest = 10, recordNotified = false;
+    ${commit}
+    ${events}
+    commitBest;
+  `, { CONFIGS, game, saved, localStorage, STORAGE: { best: 'scores' }, updateStats() {}, saveProgress() {},
+    document: { addEventListener() {} }, window: { addEventListener(type, handler) { handlers[type] = handler; } } });
+  saved = { easy: 50, medium: 120, hard: 90, expert: 0 };
+  handlers.storage?.({ key: 'scores', storageArea: localStorage });
+  assert.equal(finish(), false);
+  assert.equal(saved.easy, 50);
+  game.score = 60;
+  assert.equal(finish(), true);
+  assert.equal(saved.medium, 120);
+  saved = { easy: 0, medium: 0, hard: 0, expert: 0 };
+  handlers.storage?.({ key: 'scores', storageArea: localStorage });
+  finish();
+  assert.deepEqual(saved, { easy: 60, medium: 0, hard: 0, expert: 0 });
+});

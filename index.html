@@ -1947,6 +1947,17 @@
 
         document.addEventListener('visibilitychange', () => { if (document.hidden) { setPaused(true); saveProgress(); } }); // 移动端切后台常常收不到 pagehide
         window.addEventListener('pagehide', saveProgress);
+        // 最高分按整张表保存，不能用旧标签页的快照覆盖其他难度的纪录。
+        window.addEventListener('storage', e => {
+          if ((e.key !== STORAGE.best && e.key !== null) || e.storageArea !== localStorage) return;
+          const latest = normalizeBestScores(loadJSON(STORAGE.best, {}));
+          if (latest[difficulty] !== bestScores[difficulty]) {
+            startBest = latest[difficulty];
+            recordNotified = game.score > startBest;
+          }
+          bestScores = latest;
+          updateStats();
+        });
         if (typeof ResizeObserver === 'function') new ResizeObserver(resizeCanvas).observe(els.canvas);
         motionQuery.addEventListener?.('change', () => { dirty = true; });
         window.addEventListener('resize', resizeCanvas);
