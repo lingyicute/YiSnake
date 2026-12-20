@@ -1095,23 +1095,14 @@
         palette = null; dirty = true; // 颜色变了，下一帧重新取色；底纹按“格色”变化自动重建
       }
 
-      // 通过隐藏探针元素读取 CSS 变量解析后的真实颜色，画布里的蛇始终与当前 Material 配色一致。
-      function cssColor(expression) {
-        const probe = document.createElement('span');
-        probe.style.cssText = `position:absolute;visibility:hidden;color:${expression}`;
-        document.body.appendChild(probe);
-        const value = getComputedStyle(probe).color;
-        probe.remove();
-        return value;
-      }
       function readPalette() {
+        const style = getComputedStyle(els.root);
         return {
-          body: cssColor('var(--primary)'),
-          cell: cssColor('var(--board-cell)'),
-          eye: cssColor('#ffffff'),
-          pupil: cssColor('#1b1920'),
-          danger: cssColor('var(--danger)'),
-          ink: cssColor('var(--on-surface)')
+          body: style.getPropertyValue('--primary').trim(),
+          cell: style.getPropertyValue('--board-cell').trim(),
+          eye: '#ffffff',
+          pupil: '#1b1920',
+          danger: style.getPropertyValue('--danger').trim()
         };
       }
 
