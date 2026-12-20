@@ -264,19 +264,20 @@ test('渲染：底纹是独立 canvas 层（不再 toDataURL）；蛇身折线�
   assert.ok(!/toDataURL/.test(html), '底纹不应编码成 PNG data URL');
   assert.ok(/id="gridCanvas"/.test(html));
   assert.ok(!/backdrop-filter\s*:/.test(html), '吸顶栏/弹窗不应使用实时背景模糊');
-  const draw = html.slice(html.indexOf('// 路径顶点缓冲'), html.indexOf('function draw(now)'));
+  const draw = html.slice(html.indexOf('function drawSnake('), html.indexOf('function draw(now)'));
   const snake = [{ x: 2, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 1 }];
   const tail = { x: 0, y: 1 };
   function bodyPath(steps, cells, prevTail, t = .5) {
-    let path, body;
+    let path, body, highlight;
     const ctx = {
       beginPath() { path = []; },
       moveTo(x, y) { path.push([x, y]); }, lineTo(x, y) { path.push([x, y]); },
-      stroke() { if (!body) body = path; }, arc() {}, fill() {}
+      stroke() { if (!body) body = path; else highlight = path; }, arc() {}, fill() {}
     };
-    vm.runInNewContext(`${draw}\ndrawSnake(10, t, 0);`, {
+    vm.runInNewContext(`${draw}\ndrawSnake(10, t);`, {
       ctx, t, palette: {}, game: { steps, snake: cells, dir: DIRS.up }, prevTail
     });
+    assert.equal(highlight, body, '高光应直接复用身体路径');
     return body;
   }
   assert.deepEqual(bodyPath(1, snake, tail), [[25, 10], [25, 15], [10, 15]]);
