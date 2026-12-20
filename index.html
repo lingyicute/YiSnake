@@ -1394,7 +1394,9 @@
           return `<div class="record-banner" role="status"><strong>🏆 新纪录！</strong><span>${text}</span></div>`;
         }
         if (startBest <= 0) return '';
-        return `<div class="record-note" role="status">未破纪录 · 最佳成绩 ${format(startBest)} 分，还差 ${format(startBest - game.score + 1)} 分</div>`;
+        const unit = FOOD_POINTS * game.config.mult;
+        const needed = (Math.floor((startBest - game.score) / unit) + 1) * unit;
+        return `<div class="record-note" role="status">未破纪录 · 最佳成绩 ${format(startBest)} 分，还差 ${format(needed)} 分</div>`;
       }
 
       function showResult(isRecord) {

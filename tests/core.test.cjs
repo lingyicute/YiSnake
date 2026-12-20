@@ -351,3 +351,17 @@ test('棋盘滑动只跟踪发起手势的指针，别的手指按下、松开�
   send('pointermove', 1, 20, 50);
   assert.deepEqual(turns, [DIRS.up, DIRS.left]);
 });
+
+test('结算按当前难度的得分步长计算破纪录还差多少分', () => {
+  const banner = html.slice(html.indexOf('function recordBannerHTML'), html.indexOf('function showResult'));
+  for (const config of Object.values(CONFIGS)) {
+    const unit = core.FOOD_POINTS * config.mult;
+    const game = { config, score: unit * 2 };
+    for (const gap of [0, 3]) {
+      const result = vm.runInNewContext(`${banner}\nrecordBannerHTML(false)`, {
+        game, startBest: game.score + gap * unit, FOOD_POINTS: core.FOOD_POINTS, format: String
+      });
+      assert.ok(result.includes(`还差 ${(gap + 1) * unit} 分`), result);
+    }
+  }
+});
