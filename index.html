@@ -1889,7 +1889,7 @@
         // 在棋盘上滑动转向（触屏、触控笔与鼠标拖动都可以）。
         let swipe = null;
         els.shell.addEventListener('pointerdown', e => {
-          if (e.target.closest('button')) return;
+          if (e.target.closest('button') || (swipe && swipe.id !== e.pointerId)) return;
           swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
         });
         els.shell.addEventListener('pointermove', e => {
@@ -1901,9 +1901,10 @@
           queueDirection(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? DIRS.right : DIRS.left) : (dy > 0 ? DIRS.down : DIRS.up));
           swipe.x = e.clientX; swipe.y = e.clientY;
         });
-        const endSwipe = () => { swipe = null; };
+        const endSwipe = e => { if (swipe?.id === e.pointerId) swipe = null; };
         window.addEventListener('pointerup', endSwipe);
         window.addEventListener('pointercancel', endSwipe);
+        window.addEventListener('blur', () => { swipe = null; });
 
         els.modalLayer.addEventListener('click', e => { if (e.target === els.modalLayer && els.modal.dataset.dismissible !== 'false') closeModal(); });
         document.addEventListener('keydown', e => {

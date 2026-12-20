@@ -330,3 +330,24 @@ test('空格按行均匀抽取，刚吃掉的苹果与蛇头只占一格', () =>
   game.snake.push(...free.slice(0, -1).map(i => ({ x: i % 3, y: Math.floor(i / 3) })));
   assert.equal(pickFreeCell(game, () => assert.fail('满盘无需取随机数')), null);
 });
+
+test('棋盘滑动只跟踪发起手势的指针，别的手指按下、松开或取消都不打断', () => {
+  const handlers = {};
+  const target = { addEventListener(type, handler) { handlers[type] = handler; } };
+  const turns = [];
+  const code = html.slice(html.indexOf('let swipe = null;'), html.indexOf("els.modalLayer.addEventListener('click'"));
+  vm.runInNewContext(code, { els: { shell: target }, window: target, DIRS, queueDirection: dir => turns.push(dir) });
+  function send(type, pointerId, clientX, clientY) {
+    handlers[type]({ pointerId, clientX, clientY, target: { closest: () => null } });
+  }
+  send('pointerdown', 1, 50, 50);
+  send('pointerdown', 2, 80, 80);
+  send('pointermove', 2, 80, 110);
+  send('pointerup', 2);
+  send('pointermove', 1, 50, 20);
+  send('pointercancel', 3);
+  send('pointermove', 1, 20, 20);
+  send('pointercancel', 1);
+  send('pointermove', 1, 20, 50);
+  assert.deepEqual(turns, [DIRS.up, DIRS.left]);
+});
